@@ -1,0 +1,93 @@
+/* Granvoss Conect — tokens do design system.
+   Toda cor, tipo, espaço, raio e movimento do site sai daqui. */
+:root {
+  /* Cor */
+  --c-black: #000000;
+  --c-surface: #0e0d0c;
+  --c-surface-2: #171513;
+  --c-line: #2a2622;
+  --c-line-strong: #3a342e;
+  --c-text: #ede6da;
+  --c-text-muted: #a39a8c;
+  --c-accent: #c8a06a;
+  --c-accent-hi: #ddb883;
+  --c-accent-lo: #8a6a3f;
+  --c-on-accent: #0e0d0c;
+  --c-success: #9dbf9f;
+  --c-error: #e08a76;
+  --c-scrim: rgb(0 0 0 / 0.64);
+
+  /* Tipo */
+  --f-display: var(--font-cormorant), 'Cormorant Garamond', 'Times New Roman', serif;
+  --f-text: var(--font-manrope), 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --t-display: clamp(56px, 10vw, 160px);
+  --t-h1: clamp(44px, 6.5vw, 104px);
+  --t-h2: clamp(36px, 4.5vw, 68px);
+  --t-h3: clamp(26px, 2.6vw, 38px);
+  --t-h4: 20px;
+  --t-body-lg: 18px;
+  --t-body: 16px;
+  --t-small: 14px;
+  --t-micro: 12px;
+
+  /* Espaço (grade de 8) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  --s-11: 192px;
+  --s-section: clamp(96px, 12vw, 192px);
+  --gutter: 20px;
+  --container: 1440px;
+  --header-h: 72px;
+
+  /* Raio */
+  --r-0: 0;
+  --r-sm: 2px;
+  --r-md: 6px;
+  --r-pill: 999px;
+
+  /* Luz */
+  --shadow-overlay: 0 0 0 1px var(--c-line), 0 32px 96px rgb(0 0 0 / 0.7);
+  --glow-accent: 0 0 48px rgb(200 160 106 / 0.16);
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --d-press: 120ms;
+  --d-fast: 180ms;
+  --d-base: 240ms;
+  --d-drawer-in: 480ms;
+  --d-drawer-out: 320ms;
+  --d-reveal: 900ms;
+  --d-page: 600ms;
+  --stagger: 60ms;
+
+  /* Camadas */
+  --z-header: 40;
+  --z-drawer: 60;
+  --z-menu: 50;
+  --z-toast: 70;
+  --z-cookie: 45;
+  --z-curtain: 80;
+  --z-preloader: 90;
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: 32px; }
+}
+@media (min-width: 1024px) {
+  :root { --gutter: 48px; --header-h: 80px; }
+}
+@media (min-width: 1440px) {
+  :root { --gutter: 64px; }
+}

@@ -1,0 +1,204 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@theme inline {
+  --color-black: var(--c-black);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-text-muted);
+  --color-accent: var(--c-accent);
+  --color-accent-hi: var(--c-accent-hi);
+  --color-accent-lo: var(--c-accent-lo);
+  --color-success: var(--c-success);
+  --color-error: var(--c-error);
+  --font-display: var(--f-display);
+  --font-text: var(--f-text);
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+  --ease-drawer: var(--ease-drawer);
+  --ease-reveal: var(--ease-reveal);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --breakpoint-xs: 390px;
+}
+
+@layer base {
+/* ---------- Reset (sem estilos padrão do navegador) ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  color-scheme: dark;
+  background: var(--c-black);
+  scrollbar-color: var(--c-line-strong) var(--c-black);
+  scrollbar-width: thin;
+}
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+body {
+  min-height: 100svh;
+  background: var(--c-black);
+  color: var(--c-text);
+  font-family: var(--f-text);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'ss01', 'cv11';
+  overflow-x: clip;
+}
+img, picture, video, canvas, svg { display: block; max-width: 100%; }
+img { height: auto; }
+input, button, textarea, select { font: inherit; color: inherit; background: none; letter-spacing: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+h1, h2, h3, h4, h5, h6 { font-weight: inherit; font-size: inherit; text-wrap: balance; }
+p { text-wrap: pretty; }
+table { border-collapse: collapse; }
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+input[type='search']::-webkit-search-decoration,
+input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+::placeholder { color: var(--c-text-muted); opacity: 0.7; }
+::selection { background: var(--c-accent); color: var(--c-on-accent); }
+
+/* Foco: visível só no teclado */
+:focus { outline: none; }
+:focus-visible {
+  outline: 1px solid var(--c-accent);
+  outline-offset: 4px;
+  border-radius: var(--r-sm);
+}
+
+}
+
+@layer components {
+/* ---------- Tipografia ---------- */
+.t-display, .t-h1, .t-h2, .t-h3 { font-family: var(--f-display); font-weight: 300; }
+.t-display { font-size: var(--t-display); line-height: 0.9; letter-spacing: -0.02em; }
+.t-h1 { font-size: var(--t-h1); line-height: 0.95; letter-spacing: -0.02em; }
+.t-h2 { font-size: var(--t-h2); line-height: 1; letter-spacing: -0.015em; }
+.t-h3 { font-size: var(--t-h3); line-height: 1.1; letter-spacing: -0.01em; font-weight: 400; }
+.t-h4 { font-size: var(--t-h4); line-height: 1.3; font-weight: 500; }
+.t-body-lg { font-size: var(--t-body-lg); line-height: 1.65; }
+.t-body { font-size: var(--t-body); line-height: 1.6; }
+.t-small { font-size: var(--t-small); line-height: 1.5; letter-spacing: 0.005em; }
+.t-micro { font-size: var(--t-micro); line-height: 1.4; letter-spacing: 0.06em; }
+.t-label { font-size: var(--t-micro); line-height: 1.4; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; }
+.t-italic { font-style: italic; }
+.prose-measure { max-width: 62ch; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.muted { color: var(--c-text-muted); }
+.accent { color: var(--c-accent); }
+
+/* ---------- Layout ---------- */
+.container-x {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section { padding-block: var(--s-section); }
+.hairline { height: 1px; background: var(--c-line); }
+
+/* ---------- Links com sublinhado desenhado ---------- */
+.link {
+  position: relative;
+  display: inline-block;
+  transition: color var(--d-fast) var(--ease-out);
+}
+.link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--d-base) var(--ease-out);
+}
+.link:focus-visible::after,
+.link[aria-current='page']::after { transform: scaleX(1); transform-origin: left; }
+@media (hover: hover) and (pointer: fine) {
+  .link:hover::after { transform: scaleX(1); transform-origin: left; }
+}
+
+/* ---------- Revelação por linha (máscara) ---------- */
+.line-mask { display: block; overflow: clip; overflow-clip-margin: 0.12em; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.line-inner { display: block; will-change: transform; }
+
+/* Elementos com data-reveal começam escondidos só quando o JS está ativo */
+.js [data-reveal] { opacity: 0; }
+.js [data-reveal='clip'] { opacity: 1; clip-path: inset(100% 0 0 0); }
+
+/* ---------- Grão ---------- */
+.grain {
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Barra de rolagem horizontal escondida ---------- */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---------- Skeleton ---------- */
+.skeleton {
+  background: linear-gradient(90deg, var(--c-surface) 0%, var(--c-surface-2) 50%, var(--c-surface) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes scroll-hint { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 0.8s linear infinite; }
+
+}
+
+/* ---------- Transição de página (View Transitions) ---------- */
+::view-transition-old(root) { animation: vt-out var(--d-page) var(--ease-in-out) both; }
+::view-transition-new(root) { animation: vt-in var(--d-page) var(--ease-in-out) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-12px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton { animation: none; }
+  .spin { animation: spin 1.6s linear infinite !important; animation-iteration-count: infinite !important; animation-duration: 1.6s !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+@layer components {
+  .prose-gv p, .prose-gv li { font-size: var(--t-body); line-height: 1.7; color: var(--c-text-muted); max-width: 62ch; }
+  .prose-gv strong { color: var(--c-text); font-weight: 500; }
+  .prose-gv ul { display: grid; gap: var(--s-2); }
+  .prose-gv ul li { position: relative; padding-left: var(--s-5); }
+  .prose-gv ul li::before { content: ''; position: absolute; left: 0; top: 0.78em; width: 10px; height: 1px; background: var(--c-accent); }
+  .prose-gv a { color: var(--c-accent); }
+}
