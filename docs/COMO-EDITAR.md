@@ -8,6 +8,14 @@ npm run build      # gera o site estático em out/
 npm start          # serve out/ em http://localhost:3000
 ```
 
+## Publicado agora
+Cloudflare Pages, projeto `granvoss`: https://granvoss.pages.dev
+
+Para atualizar, rode `npm run build` e depois:
+```
+npx wrangler pages deploy out --project-name=granvoss --branch=main
+```
+
 ## Publicar (Vercel)
 1. Importe o repositório em vercel.com, em New Project. O Next.js é detectado sozinho.
 2. Build command: `npm run build`. Output: `out`.
