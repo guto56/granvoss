@@ -1,14 +1,14 @@
 'use client';
 import { AnimatePresence, motion } from 'motion/react';
 import { useUI } from '@/lib/ui-store';
-import { EASE_ARR } from '@/lib/motion';
+import { EASE_ARR } from '@/lib/ease';
 import { Icon } from './Icon';
 
 export function Toaster() {
   const toasts = useUI((s) => s.toasts);
   const dismiss = useUI((s) => s.dismiss);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 flex flex-col items-center gap-2 p-4 md:items-end md:p-6" style={{ zIndex: 'var(--z-toast)' }} aria-live="polite" role="status">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 flex flex-col items-center gap-2 p-4 md:top-[calc(var(--header-h)+8px)] md:bottom-auto md:items-end md:px-6" style={{ zIndex: 'var(--z-toast)' }} aria-live="polite" role="status">
       <AnimatePresence initial={false}>
         {toasts.map((t) => (
           <motion.div

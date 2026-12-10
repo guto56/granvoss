@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { useLayoutEffect, useRef } from 'react';
 import { collections } from '@/content/collections';
 import { products } from '@/content/products';

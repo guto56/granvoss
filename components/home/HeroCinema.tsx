@@ -72,6 +72,8 @@ export function HeroCinema() {
     let ch = 0;
     let dpr = 1;
     let fallback = 0;
+    let restTimer = 0;
+    let cleanupRest = () => {};
     let disposed = false;
     let needsDraw = true;
 
@@ -113,7 +115,6 @@ export function HeroCinema() {
       lastFrameObj = f;
       lastDrawn = fi;
       needsDraw = false;
-      if (poster.current && poster.current.style.opacity !== '0') poster.current.style.opacity = '0';
     };
 
     const apply = (pp: number) => {
@@ -231,9 +232,18 @@ export function HeroCinema() {
       released = true;
       clearTimeout(fallback);
       setLoaded(true);
-      // Fase 2 em segundo plano, sem disputar a primeira tela
-      const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
-      (idle ?? ((cb: () => void) => setTimeout(cb, 200)))(() => void seq.loadRest());
+      // Fase 2 em segundo plano: começa no primeiro scroll/toque ou 2,5 s depois, sem disputar a primeira tela
+      let started = false;
+      const evs = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+      const begin = () => {
+        if (started || disposed) return;
+        started = true;
+        evs.forEach((e) => window.removeEventListener(e, begin));
+        void seq.loadRest();
+      };
+      evs.forEach((e) => window.addEventListener(e, begin, { passive: true, once: true }));
+      restTimer = window.setTimeout(begin, 2500);
+      cleanupRest = () => evs.forEach((e) => window.removeEventListener(e, begin));
     };
     // Fallback de 6 s: libera a tela mesmo se a rede estiver lenta
     fallback = window.setTimeout(release, 6000);
@@ -251,6 +261,8 @@ export function HeroCinema() {
       disposed = true;
       cancelAnimationFrame(raf);
       clearTimeout(fallback);
+      clearTimeout(restTimer);
+      cleanupRest();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVis);
@@ -277,7 +289,7 @@ export function HeroCinema() {
       <Preloader progress={progress} done={loaded} onExited={onExited} />
       <section ref={section} aria-label="Apresentação" className="relative bg-black" style={{ height: '480vh' }}>
         <div ref={stage} className="sticky top-0 h-[100svh] w-full overflow-hidden">
-          <picture ref={poster} className="absolute inset-0 transition-opacity duration-300" aria-hidden>
+          <picture ref={poster} className="absolute inset-0" aria-hidden>
             <source media="(orientation: portrait)" srcSet="/hero/poster-m828.webp" />
             <img src="/hero/poster-d1920.webp" alt="" className="h-full w-full object-cover" fetchPriority="high" decoding="async" />
           </picture>
@@ -285,7 +297,7 @@ export function HeroCinema() {
 
           {/* Logo da marca aplicado na plaquinha dourada do frasco */}
           <div ref={logo} aria-hidden className="pointer-events-none absolute top-0 left-0 grid size-[200px] origin-top-left place-content-center text-center mix-blend-multiply" style={{ opacity: 0, visibility: 'hidden' }}>
-            <span className="font-display text-[44px] leading-none font-medium tracking-[0.02em] text-[#3b2a14]">Granvoss</span>
+            <span className="font-display text-[44px] leading-none font-normal tracking-[0.02em] text-[#3b2a14]">Granvoss</span>
             <span className="mt-3 font-text text-[17px] leading-none font-semibold tracking-[0.5em] text-[#3b2a14] [padding-left:0.5em]">CONECT</span>
           </div>
 

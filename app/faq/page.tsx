@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { faq } from '@/content/faq';
 import { AccordionItem } from '@/components/ui/Accordion';
-import { Reveal } from '@/components/ui/Reveal';
+import { PageTitle } from '@/components/ui/PageTitle';
 import { Button } from '@/components/ui/Button';
 import { site } from '@/content/site.config';
 
@@ -15,12 +15,10 @@ export default function Page() {
     <div className="pt-[calc(var(--header-h)+clamp(48px,8vw,120px))] pb-[var(--s-section)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <div className="container-x">
-        <Reveal as="h1" kind="lines" className="t-h1">
-          Perguntas frequentes
-        </Reveal>
-        <Reveal kind="fade" delay={0.1} className="mt-8 max-w-[52ch]">
+        <PageTitle>Perguntas frequentes</PageTitle>
+        <div className="fade-up mt-8 max-w-[52ch]">
           <p className="t-body-lg muted">Não achou o que procurava? Fale com a gente no WhatsApp, {site.hours.toLowerCase()}.</p>
-        </Reveal>
+        </div>
         <div className="mt-16 grid gap-16 lg:mt-24">
           {GROUPS.map((g) => (
             <section key={g} aria-labelledby={`g-${g}`} className="grid gap-6 lg:grid-cols-12">

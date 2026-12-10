@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCart } from '@/lib/cart-store';
@@ -7,13 +7,14 @@ import { lineInfo, totals } from '@/lib/pricing';
 import { orderMessage, waLink, type OrderForm } from '@/lib/whatsapp';
 import { formatBRL, cn } from '@/lib/format';
 import { productImg } from '@/lib/media';
-import { EASE_ARR } from '@/lib/motion';
+import { EASE_ARR } from '@/lib/ease';
 import { site } from '@/content/site.config';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Qty } from '@/components/ui/Qty';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { PageTitle } from '@/components/ui/PageTitle';
 import { CouponField } from './CouponField';
 import { FreeShippingBar } from './FreeShippingBar';
 
@@ -79,17 +80,19 @@ export function Checkout() {
     }, 500);
   };
 
+  // A chave troca o nó entre esqueleto e conteúdo: o navegador trata como conteúdo novo, não como deslocamento
   const shell = (children: React.ReactNode) => (
-    <div className="pt-[calc(var(--header-h)+clamp(40px,6vw,96px))] pb-[var(--s-section)]">
-      <div className="container-x">{children}</div>
+    <div className="min-h-[100svh] pt-[calc(var(--header-h)+clamp(40px,6vw,96px))] pb-[var(--s-section)]">
+      <div key={hydrated ? state + lines.length : 'sk'} className="container-x">{children}</div>
     </div>
   );
 
   if (!hydrated) {
     return shell(
       <div className="grid gap-6" aria-busy="true" aria-label="Carregando sacola">
-        <Skeleton className="h-16 w-72" />
-        <div className="grid gap-10 lg:grid-cols-12">
+        <PageTitle>Finalizar pedido</PageTitle>
+        <p className="t-body-lg max-w-[52ch] muted">Confira os itens e conte para onde enviar. O pedido vai pronto para o nosso WhatsApp, onde combinamos frete e pagamento.</p>
+        <div className="mt-6 grid gap-10 lg:grid-cols-12">
           <Skeleton className="h-[420px] lg:col-span-7" />
           <Skeleton className="h-[420px] lg:col-span-5" />
         </div>
@@ -140,8 +143,8 @@ export function Checkout() {
 
   return shell(
     <>
-      <h1 className="t-h1">Finalizar pedido</h1>
-      <p className="t-body-lg mt-5 max-w-[52ch] muted">Confira os itens e conte para onde enviar. O pedido vai pronto para o nosso WhatsApp, onde combinamos frete e pagamento.</p>
+      <PageTitle>Finalizar pedido</PageTitle>
+      <p className="t-body-lg mt-6 max-w-[52ch] muted">Confira os itens e conte para onde enviar. O pedido vai pronto para o nosso WhatsApp, onde combinamos frete e pagamento.</p>
 
       <form onSubmit={submit} noValidate className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-12 lg:gap-12">
         <div className="grid content-start gap-10 lg:col-span-7">

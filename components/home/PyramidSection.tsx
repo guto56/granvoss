@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { getProduct } from '@/content/products';
 import { Pyramid } from '@/components/product/Pyramid';
 import { SectionHead } from '@/components/ui/SectionHead';

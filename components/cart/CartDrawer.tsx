@@ -1,11 +1,11 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCart } from '@/lib/cart-store';
 import { lineInfo, totals } from '@/lib/pricing';
 import { formatBRL } from '@/lib/format';
 import { productImg } from '@/lib/media';
-import { EASE_ARR } from '@/lib/motion';
+import { EASE_ARR } from '@/lib/ease';
 import { site } from '@/content/site.config';
 import { Drawer } from '@/components/ui/Drawer';
 import { Button } from '@/components/ui/Button';

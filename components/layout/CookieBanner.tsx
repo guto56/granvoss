@@ -1,9 +1,9 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useUI } from '@/lib/ui-store';
-import { EASE_ARR } from '@/lib/motion';
+import { EASE_ARR } from '@/lib/ease';
 import { Button } from '@/components/ui/Button';
 
 const KEY = 'granvoss-cookies';
@@ -12,11 +12,20 @@ const KEY = 'granvoss-cookies';
 export function CookieBanner() {
   const ready = useUI((s) => s.ready);
   const [show, setShow] = useState(false);
+  // Aparece depois da primeira interação (rolar, tocar ou teclar), sem cobrir a primeira tela
   useEffect(() => {
-    if (!ready) return;
-    if (localStorage.getItem(KEY)) return;
-    const t = setTimeout(() => setShow(true), 1400);
-    return () => clearTimeout(t);
+    if (!ready || localStorage.getItem(KEY)) return;
+    let t = 0;
+    const evs = ['scroll', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+    const go = () => {
+      evs.forEach((e) => window.removeEventListener(e, go));
+      t = window.setTimeout(() => setShow(true), 900);
+    };
+    evs.forEach((e) => window.addEventListener(e, go, { passive: true, once: true }));
+    return () => {
+      clearTimeout(t);
+      evs.forEach((e) => window.removeEventListener(e, go));
+    };
   }, [ready]);
   const choose = (v: 'aceito' | 'recusado') => {
     localStorage.setItem(KEY, v);

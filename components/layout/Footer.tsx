@@ -1,4 +1,5 @@
-import Link from 'next/link';
+'use client';
+import Link from '@/components/ui/Link';
 import { site } from '@/content/site.config';
 import { Icon } from '@/components/ui/Icon';
 import { footerNav } from './nav';

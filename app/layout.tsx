@@ -1,18 +1,32 @@
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Manrope } from 'next/font/google';
+import localFont from 'next/font/local';
 import { site } from '@/content/site.config';
 import { Header } from '@/components/layout/Header';
-import { Menu } from '@/components/layout/Menu';
 import { Footer } from '@/components/layout/Footer';
-import { CookieBanner } from '@/components/layout/CookieBanner';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { Providers } from '@/components/layout/Providers';
-import { CartDrawer } from '@/components/cart/CartDrawer';
-import { Toaster } from '@/components/ui/Toaster';
+import { LazyOverlays } from '@/components/layout/LazyOverlays';
 import '@/styles/globals.css';
 
-const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['300', '400', '500'], style: ['normal', 'italic'], variable: '--font-cormorant', display: 'swap' });
-const manrope = Manrope({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-manrope', display: 'swap' });
+// Fontes hospedadas no projeto (styles/fonts), sem depender do Google Fonts no build
+const cormorant = localFont({
+  src: [
+    { path: '../styles/fonts/cormorant-garamond-latin-300-normal.woff2', weight: '300', style: 'normal' },
+    { path: '../styles/fonts/cormorant-garamond-latin-300-italic.woff2', weight: '300', style: 'italic' },
+    { path: '../styles/fonts/cormorant-garamond-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../styles/fonts/cormorant-garamond-latin-400-italic.woff2', weight: '400', style: 'italic' },
+  ],
+  variable: '--font-cormorant',
+  display: 'swap',
+  preload: true,
+  fallback: ['Times New Roman', 'serif'],
+});
+const manrope = localFont({
+  src: [{ path: '../styles/fonts/manrope-latin-wght-normal.woff2', weight: '200 800', style: 'normal' }],
+  variable: '--font-manrope',
+  display: 'swap',
+  fallback: ['system-ui', 'sans-serif'],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -54,14 +68,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers />
         <SmoothScroll />
         <Header />
-        <Menu />
         <main id="conteudo" className="relative z-[2]">
           {children}
         </main>
         <Footer />
-        <CartDrawer />
-        <CookieBanner />
-        <Toaster />
+        <LazyOverlays />
         <div className="grain" aria-hidden />
       </body>
     </html>

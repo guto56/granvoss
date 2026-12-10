@@ -17,7 +17,8 @@ export function pickSeq(w: number, h: number, dpr: number): SeqSpec {
 }
 
 const pad = (i: number) => String(i).padStart(3, '0');
-const KEY_STEP = 8;
+// O preloader libera a tela com o quadro 0 + 1 a cada 24 (8 arquivos); o resto vem em segundo plano.
+const KEY_STEP = 24;
 
 type Frame = HTMLImageElement | ImageBitmap;
 

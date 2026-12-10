@@ -1,7 +1,7 @@
 'use client';
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Product } from '@/content/products';
-import { registerGsap, gsap, reducedMotion, EASE } from '@/lib/motion';
+import { loadGsap } from '@/lib/load-gsap';
 
 const TIERS = [
   { key: 'top', label: 'Saída', time: 'os primeiros minutos', w: 'w-[58%] md:w-[44%]' },
@@ -13,11 +13,14 @@ const TIERS = [
 // scrub: atrelado ao scroll (home) · reveal: toca uma vez ao entrar (página de produto)
 export function Pyramid({ product, mode = 'reveal' }: { product: Product; mode?: 'scrub' | 'reveal' }) {
   const root = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
+  useEffect(() => {
     const el = root.current;
     if (!el) return;
-    registerGsap();
-    const ctx = gsap.context(() => {
+    let ctx: { revert: () => void } | null = null;
+    let dead = false;
+    void loadGsap().then(({ gsap, reducedMotion, EASE }) => {
+      if (dead) return;
+      ctx = gsap.context(() => {
       const tiers = gsap.utils.toArray<HTMLElement>('[data-tier]').reverse(); // fundo primeiro
       const lines = gsap.utils.toArray<HTMLElement>('[data-tier-line]').reverse();
       if (reducedMotion()) {
@@ -35,8 +38,12 @@ export function Pyramid({ product, mode = 'reveal' }: { product: Product; mode?:
         tl.fromTo(lines[i], { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: EASE.reveal }, i * 0.28);
         tl.fromTo(t.querySelectorAll('[data-tier-inner]'), { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.9, ease: EASE.reveal, stagger: 0.06 }, i * 0.28 + 0.1);
       });
-    }, el);
-    return () => ctx.revert();
+      }, el);
+    });
+    return () => {
+      dead = true;
+      ctx?.revert();
+    };
   }, [mode]);
 
   return (

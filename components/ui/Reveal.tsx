@@ -1,48 +1,58 @@
 'use client';
-import { useLayoutEffect, useRef, type ElementType, type ReactNode, type CSSProperties } from 'react';
-import { registerGsap, reducedMotion, ScrollTrigger, SplitText, gsap, EASE } from '@/lib/motion';
+import { useEffect, useRef, type CSSProperties, type ElementType, type ReactNode } from 'react';
+import { reducedMotion } from '@/lib/ease';
+import { loadGsap } from '@/lib/load-gsap';
 
 type Kind = 'lines' | 'fade' | 'clip';
 
 // Revelação ao entrar na tela (uma vez).
-// lines: linhas sobem de trás da máscara · fade: sobe 16px e aparece · clip: imagem revelada de baixo para cima
-export function Reveal({ as: Tag = 'div', kind = 'fade', delay = 0, className, style, children, start = 'top 88%', id }: { as?: ElementType; kind?: Kind; delay?: number; className?: string; style?: CSSProperties; children: ReactNode; start?: string; id?: string }) {
+// O que já está visível ao carregar aparece direto (sem esperar JavaScript, bom para o LCP).
+// O que está abaixo fica pendente e revela ao entrar: fade/clip com CSS, lines com GSAP SplitText sob demanda.
+export function Reveal({ as: Tag = 'div', kind = 'fade', delay = 0, className, style, children, id }: { as?: ElementType; kind?: Kind; delay?: number; className?: string; style?: CSSProperties; children: ReactNode; start?: string; id?: string }) {
   const ref = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
+  useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    registerGsap();
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return; // já visível
     const reduce = reducedMotion();
-    let split: SplitText | null = null;
-    const ctx = gsap.context(() => {
-      if (reduce) {
-        gsap.set(el, { clipPath: 'none' });
-        gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2, delay, scrollTrigger: { trigger: el, start, once: true } });
-        return;
-      }
-      if (kind === 'lines') {
-        split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'line-inner', autoSplit: true,
-          onSplit: (self) => {
-            gsap.set(el, { opacity: 1 });
-            return gsap.from(self.lines, { yPercent: 110, duration: 0.9, ease: EASE.reveal, stagger: 0.06, delay, scrollTrigger: { trigger: el, start, once: true } });
-          },
+    el.dataset.pending = '';
+    let cleanup = () => {};
+    let dead = false;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        if (kind !== 'lines' || reduce) {
+          requestAnimationFrame(() => delete el.dataset.pending);
+          return;
+        }
+        void loadGsap().then(({ gsap, SplitText, EASE }) => {
+          if (dead) return;
+          const split = SplitText.create(el, {
+            type: 'lines',
+            mask: 'lines',
+            linesClass: 'line-inner',
+            autoSplit: true,
+            onSplit: (self) => {
+              delete el.dataset.pending;
+              return gsap.from(self.lines, { yPercent: 110, duration: 0.9, ease: EASE.reveal, stagger: 0.06, delay });
+            },
+          });
+          cleanup = () => split.revert();
         });
-      } else if (kind === 'clip') {
-        gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: EASE.reveal, delay, scrollTrigger: { trigger: el, start, once: true } });
-      } else {
-        gsap.fromTo(el, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.9, ease: EASE.reveal, delay, scrollTrigger: { trigger: el, start, once: true } });
-      }
-    }, el);
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    io.observe(el);
     return () => {
-      ctx.revert();
-      split?.revert();
+      dead = true;
+      io.disconnect();
+      cleanup();
     };
-  }, [kind, delay, start]);
+  }, [kind, delay]);
   return (
-    <Tag ref={ref} id={id} data-reveal={kind === 'clip' ? 'clip' : ''} className={className} style={style}>
+    <Tag ref={ref} id={id} data-reveal={kind} className={className} style={{ ...style, transitionDelay: delay ? `${delay}s` : undefined }}>
       {children}
     </Tag>
   );
 }
-
-export const refreshScroll = () => ScrollTrigger.refresh();

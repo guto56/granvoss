@@ -144,19 +144,26 @@ input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
 .line-inner { display: block; will-change: transform; }
 
 /* Elementos com data-reveal começam escondidos só quando o JS está ativo */
-.js [data-reveal] { opacity: 0; }
-.js [data-reveal='clip'] { opacity: 1; clip-path: inset(100% 0 0 0); }
+.js [data-reveal='fade'] { transition: opacity var(--d-reveal) var(--ease-reveal), transform var(--d-reveal) var(--ease-reveal); }
+.js [data-reveal='clip'] { transition: clip-path 1100ms var(--ease-reveal); }
+/* Só o que começa fora da tela fica pendente (o JS marca); o que já está visível aparece na hora */
+.js [data-reveal][data-pending] { opacity: 0; }
+.js [data-reveal='fade'][data-pending] { transform: translate3d(0, 16px, 0); }
+.js [data-reveal='clip'][data-pending] { opacity: 1; clip-path: inset(100% 0 0 0); }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { transform: none !important; clip-path: none !important; transition: opacity 200ms linear !important; }
+}
+
 
 /* ---------- Grão ---------- */
 .grain {
   position: fixed;
-  inset: -50%;
-  width: 200%;
-  height: 200%;
+  inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  background: url('/grain.png') repeat;
+  background-size: 128px 128px;
 }
 
 /* ---------- Barra de rolagem horizontal escondida ---------- */
@@ -176,11 +183,20 @@ input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
 
 }
 
-/* ---------- Transição de página (View Transitions) ---------- */
-::view-transition-old(root) { animation: vt-out var(--d-page) var(--ease-in-out) both; }
-::view-transition-new(root) { animation: vt-in var(--d-page) var(--ease-in-out) both; }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-12px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+/* ---------- View Transitions do catálogo (filtros) ---------- */
+.vt-catalog::view-transition-old(root),
+.vt-catalog::view-transition-new(root) { animation: none; }
+::view-transition-group(*) { animation-duration: 480ms; animation-timing-function: var(--ease-drawer); }
+::view-transition-old(*) { animation-duration: 200ms; }
+::view-transition-new(*) { animation-duration: 400ms; animation-delay: 80ms; }
+
+/* ---------- Título do topo (CSS, sem JS) ---------- */
+.rise { animation: rise 900ms var(--ease-reveal) 80ms both; }
+@keyframes rise { from { transform: translateY(105%); } }
+.fade-up { animation: fade-up 900ms var(--ease-reveal) 200ms both; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } }
+.card-in { animation: card-in 400ms var(--ease-out) both; }
+@keyframes card-in { from { opacity: 0; transform: scale(0.98); } }
 
 /* ---------- Movimento reduzido ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -191,7 +207,8 @@ input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
   }
   .skeleton { animation: none; }
   .spin { animation: spin 1.6s linear infinite !important; animation-iteration-count: infinite !important; animation-duration: 1.6s !important; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  .rise, .fade-up, .card-in { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 @layer components {
@@ -202,3 +219,26 @@ input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
   .prose-gv ul li::before { content: ''; position: absolute; left: 0; top: 0.78em; width: 10px; height: 1px; background: var(--c-accent); }
   .prose-gv a { color: var(--c-accent); }
 }
+
+/* ---------- Cortina de transição de página ---------- */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-curtain);
+  background: var(--c-black);
+  transform-origin: top;
+  pointer-events: none;
+  animation: curtain-up var(--d-page) var(--ease-in-out) 50ms both;
+}
+@keyframes curtain-up { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .page-curtain { display: none; } }
+
+/* ---------- Preloader: entrada do wordmark ---------- */
+.preloader-ch { animation: ch-in 700ms var(--ease-reveal) both; }
+@keyframes ch-in { from { transform: translateY(110%); } }
+@media (prefers-reduced-motion: reduce) { .preloader-ch { animation: none; } }
+
+/* ---------- Barras de desempenho ---------- */
+.js .perf-bar { transform: scaleX(0); transition: transform var(--d-reveal) var(--ease-reveal); }
+.js .perf-bars[data-in] .perf-bar { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .js .perf-bar { transform: none; transition: none; } }

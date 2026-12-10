@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { finePointer, reducedMotion, gsap } from '@/lib/motion';
+import { finePointer, reducedMotion } from '@/lib/ease';
+import { loadGsap } from '@/lib/load-gsap';
 
 // Atração magnética de até 6px (só com mouse, sem movimento reduzido).
 export function Magnetic({ children, strength = 6, className }: { children: ReactNode; strength?: number; className?: string }) {
@@ -8,8 +9,12 @@ export function Magnetic({ children, strength = 6, className }: { children: Reac
   useEffect(() => {
     const el = ref.current;
     if (!el || !finePointer() || reducedMotion()) return;
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });
+    let xTo = (_: number) => {};
+    let yTo = (_: number) => {};
+    void loadGsap().then(({ gsap }) => {
+      xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
+      yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });
+    });
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);

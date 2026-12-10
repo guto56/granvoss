@@ -1,16 +1,18 @@
 'use client';
+import { flushSync } from 'react-dom';
+import dynamic from 'next/dynamic';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { families, genderLabel, lineLabel, products, type Family, type Gender, type Line } from '@/content/products';
 import { filterProducts, PRICE_BANDS, SORTS, matches, type Filters, type PriceBand, type Sort } from '@/lib/catalog';
-import { EASE_ARR } from '@/lib/motion';
+import { reducedMotion } from '@/lib/ease';
 import { ProductCard } from './ProductCard';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { Button } from '@/components/ui/Button';
-import { Drawer } from '@/components/ui/Drawer';
-import { Reveal } from '@/components/ui/Reveal';
+import { PageTitle } from '@/components/ui/PageTitle';
+
+const Drawer = dynamic(() => import('@/components/ui/Drawer').then((m) => m.Drawer), { ssr: false });
 
 const LINES: Line[] = ['arabes', 'nicho'];
 const GENDERS: Gender[] = ['masculino', 'feminino', 'unissex'];
@@ -31,22 +33,20 @@ function read(sp: URLSearchParams): Filters {
 }
 
 export function Catalog() {
-  const sp = useSearchParams();
-  const reduce = useReducedMotion();
-  const [f, setF] = useState<Filters>(() => read(new URLSearchParams(sp.toString())));
+  const [f, setF] = useState<Filters>(() => read(new URLSearchParams()));
   const [, start] = useTransition();
   const [sheet, setSheet] = useState(false);
+  const [sheetLoaded, setSheetLoaded] = useState(false);
   const search = useRef<HTMLInputElement>(null);
 
-  // Links externos para /catalogo/?c=... trocam o filtro
-  useEffect(() => {
-    setF(read(new URLSearchParams(sp.toString())));
+  const fromUrl = useCallback((sp: URLSearchParams) => {
+    setF(read(sp));
     if (sp.get('busca')) requestAnimationFrame(() => search.current?.focus());
-  }, [sp]);
+  }, []);
 
   const update = useCallback(
     (patch: Partial<Filters>) => {
-      setF((cur) => {
+      const apply = () => setF((cur) => {
         const next = { ...cur, ...patch };
         const u = new URLSearchParams();
         if (next.q) u.set('q', next.q);
@@ -59,6 +59,11 @@ export function Catalog() {
         start(() => window.history.replaceState(null, '', `/catalogo/${qs ? `?${qs}` : ''}`));
         return next;
       });
+      // Busca digitada não anima; filtros e ordem animam com View Transitions (sem biblioteca)
+      const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+      if (!d.startViewTransition || reducedMotion() || 'q' in patch) return apply();
+      document.documentElement.classList.add('vt-catalog');
+      d.startViewTransition(() => flushSync(apply)).finished.finally(() => document.documentElement.classList.remove('vt-catalog'));
     },
     [],
   );
@@ -111,17 +116,18 @@ export function Catalog() {
 
   return (
     <div className="pt-[calc(var(--header-h)+clamp(48px,8vw,120px))] pb-[var(--s-section)]">
+      <Suspense fallback={null}>
+        <UrlSync onChange={fromUrl} />
+      </Suspense>
       <div className="container-x">
-        <Reveal as="h1" kind="lines" className="t-h1">
-          Catálogo
-        </Reveal>
-        <Reveal kind="fade" delay={0.1} className="mt-6 max-w-[52ch]">
+        <PageTitle>Catálogo</PageTitle>
+        <div className="fade-up mt-6 max-w-[52ch]">
           <p className="t-body-lg muted">Perfumes árabes, de nicho e de grife. Todos originais, lacrados e com envio para todo o Brasil.</p>
-        </Reveal>
+        </div>
 
         {/* Busca + ordenar */}
         <div className="mt-12 flex flex-col gap-3 border-b border-line pb-6 md:flex-row md:items-center lg:mt-16">
-          <label className="group relative flex h-14 flex-1 items-center gap-3 rounded-[var(--r-sm)] bg-surface px-4 shadow-[inset_0_0_0_1px_var(--c-line)] transition-shadow duration-[var(--d-fast)] focus-within:shadow-[inset_0_0_0_1px_var(--c-accent)] hover:shadow-[inset_0_0_0_1px_var(--c-line-strong)]">
+          <label className="group relative flex h-14 items-center gap-3 md:flex-1 rounded-[var(--r-sm)] bg-surface px-4 shadow-[inset_0_0_0_1px_var(--c-line)] transition-shadow duration-[var(--d-fast)] focus-within:shadow-[inset_0_0_0_1px_var(--c-accent)] hover:shadow-[inset_0_0_0_1px_var(--c-line-strong)]">
             <Icon name="search" size={20} className="text-muted" />
             <span className="sr-only">Buscar perfumes</span>
             <input
@@ -129,7 +135,7 @@ export function Catalog() {
               type="search"
               value={f.q}
               onChange={(e) => update({ q: e.target.value })}
-              placeholder="Busque por nome, marca ou nota (ex.: baunilha)"
+              placeholder="Nome, marca ou nota (ex.: baunilha)"
               className="h-full min-w-0 flex-1 bg-transparent t-body focus-visible:outline-none"
               enterKeyHint="search"
               autoComplete="off"
@@ -141,7 +147,10 @@ export function Catalog() {
             )}
           </label>
           <div className="flex gap-3">
-            <button type="button" onClick={() => setSheet(true)} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[var(--r-sm)] t-small shadow-[inset_0_0_0_1px_var(--c-line)] transition-[box-shadow,transform] duration-[var(--d-fast)] active:scale-[.98] hover:shadow-[inset_0_0_0_1px_var(--c-line-strong)] lg:hidden">
+            <button type="button" onClick={() => {
+                setSheetLoaded(true);
+                setSheet(true);
+              }} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[var(--r-sm)] t-small shadow-[inset_0_0_0_1px_var(--c-line)] transition-[box-shadow,transform] duration-[var(--d-fast)] active:scale-[.98] hover:shadow-[inset_0_0_0_1px_var(--c-line-strong)] lg:hidden">
               <Icon name="filters" size={18} /> Filtros{active ? ` (${active})` : ''}
             </button>
             <label className="relative flex h-14 flex-1 items-center rounded-[var(--r-sm)] shadow-[inset_0_0_0_1px_var(--c-line)] transition-shadow duration-[var(--d-fast)] focus-within:shadow-[inset_0_0_0_1px_var(--c-accent)] hover:shadow-[inset_0_0_0_1px_var(--c-line-strong)] md:w-56 md:flex-none">
@@ -172,7 +181,7 @@ export function Catalog() {
         </div>
 
         {list.length === 0 ? (
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE_ARR.out } }} className="mt-10 grid place-items-center gap-6 rounded-[var(--r-md)] px-6 py-24 text-center shadow-[inset_0_0_0_1px_var(--c-line)]">
+          <div className="card-in mt-10 grid place-items-center gap-6 rounded-[var(--r-md)] px-6 py-24 text-center shadow-[inset_0_0_0_1px_var(--c-line)]">
             <Icon name="search" size={32} className="text-accent" />
             <div>
               <p className="t-h3">Nenhum perfume com esses filtros</p>
@@ -181,28 +190,19 @@ export function Catalog() {
             <Button variant="secondary" onClick={clear}>
               Limpar filtros
             </Button>
-          </motion.div>
+          </div>
         ) : (
-          <motion.ul layout={!reduce} className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-16">
-            <AnimatePresence mode="popLayout" initial={false}>
-              {list.map((p, i) => (
-                <motion.li
-                  key={p.slug}
-                  layout={!reduce}
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1, transition: { duration: 0.4, ease: EASE_ARR.out } }}
-                  exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.2, ease: EASE_ARR.out } }}
-                  transition={{ layout: { duration: 0.5, ease: EASE_ARR.drawer } }}
-                >
-                  <ProductCard product={p} priority={i < 4} />
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </motion.ul>
+          <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-16">
+            {list.map((p, i) => (
+              <li key={p.slug} style={{ viewTransitionName: `card-${p.slug}` }}>
+                <ProductCard product={p} priority={i < 4} heading="h2" />
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
-      <Drawer
+      {sheetLoaded && <Drawer
         open={sheet}
         onClose={() => setSheet(false)}
         title="Filtros"
@@ -218,7 +218,7 @@ export function Catalog() {
         }
       >
         {groups}
-      </Drawer>
+      </Drawer>}
     </div>
   );
 }
@@ -230,4 +230,14 @@ function FilterRow({ label, children, radio }: { label: string; children: React.
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
+}
+
+// Lê os filtros da URL (/catalogo/?c=arabes etc.) sem bloquear o HTML estático da grade
+function UrlSync({ onChange }: { onChange: (sp: URLSearchParams) => void }) {
+  const sp = useSearchParams();
+  const key = sp.toString();
+  useEffect(() => {
+    onChange(new URLSearchParams(key));
+  }, [key, onChange]);
+  return null;
 }

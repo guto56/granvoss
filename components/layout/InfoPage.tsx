@@ -1,21 +1,20 @@
 import type { ReactNode } from 'react';
 import { Reveal } from '@/components/ui/Reveal';
+import { PageTitle } from '@/components/ui/PageTitle';
 
 export function InfoPage({ title, intro, children, aside }: { title: ReactNode; intro?: ReactNode; children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="pt-[calc(var(--header-h)+clamp(48px,8vw,120px))] pb-[var(--s-section)]">
       <div className="container-x">
-        <Reveal as="h1" kind="lines" className="t-h1 max-w-[16ch]">
-          {title}
-        </Reveal>
+        <PageTitle className="max-w-[16ch]">{title}</PageTitle>
         {intro && (
-          <Reveal kind="fade" delay={0.12} className="mt-8 max-w-[56ch]">
+          <div className="fade-up mt-8 max-w-[56ch]">
             <p className="t-body-lg muted">{intro}</p>
-          </Reveal>
+          </div>
         )}
         <div className="mt-16 grid gap-16 lg:mt-24 lg:grid-cols-12">
-          <div className="prose-gv lg:col-span-7">{children}</div>
-          {aside && <aside className="lg:col-span-4 lg:col-start-9">{aside}</aside>}
+          <div className="prose-gv min-w-0 lg:col-span-7">{children}</div>
+          {aside && <aside className="min-w-0 lg:col-span-5 lg:col-start-8 xl:col-span-4 xl:col-start-9">{aside}</aside>}
         </div>
       </div>
     </div>

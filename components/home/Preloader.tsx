@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap, EASE, reducedMotion } from '@/lib/motion';
 
 const WORD = 'Granvoss Conect';
+// A entrada letra a letra é CSS (roda antes do JavaScript, sem piscar).
 
 // Preloader obrigatório do hero: contador 0–100 ligado aos quadros carregados.
 // Sai com a cortina subindo quando `done` vira true.
@@ -11,17 +12,6 @@ export function Preloader({ progress, done, onExited }: { progress: number; done
   const num = useRef<HTMLSpanElement>(null);
   const shown = useRef({ v: 0 });
   const [gone, setGone] = useState(false);
-
-  // Entrada do wordmark letra a letra
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    if (reducedMotion()) return;
-    const ctx = gsap.context(() => {
-      gsap.from('[data-ch]', { yPercent: 110, duration: 0.9, ease: EASE.reveal, stagger: 0.035, delay: 0.1 });
-    }, el);
-    return () => ctx.revert();
-  }, []);
 
   // Contador acompanha o progresso real, suavizado
   useEffect(() => {
@@ -52,9 +42,9 @@ export function Preloader({ progress, done, onExited }: { progress: number; done
         onExited();
       },
     });
-    tl.to(shown.current, { v: 100, duration: 0.3, ease: 'power2.out', onUpdate: () => num.current && (num.current.textContent = String(Math.round(shown.current.v))) })
-      .to(el.querySelectorAll('[data-ch], [data-fade]'), { yPercent: -110, opacity: 0, duration: 0.5, ease: EASE.inOut, stagger: 0.012 }, '+=0.1')
-      .to(el, { yPercent: -100, duration: 0.8, ease: EASE.inOut }, '-=0.25');
+    tl.to(shown.current, { v: 100, duration: 0.2, ease: 'power2.out', onUpdate: () => num.current && (num.current.textContent = String(Math.round(shown.current.v))) })
+      .to(el.querySelectorAll('[data-ch], [data-fade]'), { yPercent: -110, opacity: 0, duration: 0.4, ease: EASE.inOut, stagger: 0.008 })
+      .to(el, { yPercent: -100, duration: 0.7, ease: EASE.inOut }, '-=0.2');
     return () => {
       tl.kill();
     };
@@ -70,7 +60,7 @@ export function Preloader({ progress, done, onExited }: { progress: number; done
         <p className="font-display text-[clamp(44px,9vw,148px)] leading-[0.9] font-light tracking-[-0.02em]" aria-hidden>
           {WORD.split('').map((c, i) => (
             <span key={i} className="inline-block overflow-clip pb-[0.08em] align-bottom">
-              <span data-ch className={`inline-block ${i > 8 ? 'italic text-accent' : ''}`}>
+              <span data-ch className={`preloader-ch inline-block ${i > 8 ? 'italic text-accent' : ''}`} style={{ animationDelay: `${i * 25}ms` }}>
                 {c === ' ' ? ' ' : c}
               </span>
             </span>

@@ -5,7 +5,7 @@ import { useCart } from '@/lib/cart-store';
 import { useUI } from '@/lib/ui-store';
 import { productMessage, waLink } from '@/lib/whatsapp';
 import { productImg } from '@/lib/media';
-import { reducedMotion, gsap, EASE } from '@/lib/motion';
+import { reducedMotion, EASE } from '@/lib/ease';
 import { site } from '@/content/site.config';
 import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
@@ -39,11 +39,16 @@ export function BuyBox({ product: p }: { product: Product }) {
     document.body.appendChild(img);
     const dx = b.left + b.width / 2 - (a.left + a.width / 2);
     const dy = b.top + b.height / 2 - (a.top - 36 + 35);
-    gsap
-      .timeline({ onComplete: () => img.remove() })
-      .to(img, { x: dx, duration: 0.6, ease: EASE.inOut }, 0)
-      .to(img, { y: dy, duration: 0.6, ease: 'power2.in' }, 0)
-      .to(img, { scale: 0.2, opacity: 0, duration: 0.6, ease: EASE.inOut }, 0);
+    // Miniatura voa até a sacola (WAAPI, só transform e opacity)
+    const anim = img.animate(
+      [
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${dx * 0.5}px, ${dy * 0.25}px) scale(0.7)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.2)`, opacity: 0 },
+      ],
+      { duration: 600, easing: EASE.inOut, fill: 'forwards' },
+    );
+    anim.onfinish = () => img.remove();
   };
 
   const onAdd = () => {

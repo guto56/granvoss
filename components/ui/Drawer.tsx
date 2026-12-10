@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { lockScroll, unlockScroll } from '@/lib/scroll-lock';
 import { useFocusTrap } from '@/lib/use-focus-trap';
 import { useMedia } from '@/lib/use-media';
-import { EASE_ARR } from '@/lib/motion';
+import { EASE_ARR } from '@/lib/ease';
 import { Icon } from './Icon';
 
 // Gaveta: lateral no desktop, folha de baixo no celular (arrastável para fechar).

@@ -7,7 +7,7 @@ type Props = { src: string; srcSet?: string; lqip?: string; alt: string; width: 
 // Imagem com placeholder borrado (LQIP) e fade-in ao carregar. Reserva espaço pelo aspect-ratio (sem CLS).
 export function Img({ src, srcSet, lqip, alt, width, height, sizes = '100vw', priority, ratio, className, imgClassName, style, ...rest }: Props) {
   const ref = useRef<HTMLImageElement>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(!!priority);
   useEffect(() => {
     if (ref.current?.complete && ref.current.naturalWidth) setLoaded(true);
   }, []);

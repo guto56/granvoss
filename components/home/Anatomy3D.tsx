@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
-import { reducedMotion } from '@/lib/motion';
+import { reducedMotion } from '@/lib/ease';
 import { useMedia } from '@/lib/use-media';
 import type { BottleDrive } from '@/components/three/BottleScene';
 

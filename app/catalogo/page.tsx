@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { Catalog } from '@/components/catalog/Catalog';
 
 export const metadata: Metadata = {
@@ -10,8 +9,6 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="min-h-[100svh]" />}>
-      <Catalog />
-    </Suspense>
+    <Catalog />
   );
 }

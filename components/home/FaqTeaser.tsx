@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { faq } from '@/content/faq';
 import { AccordionItem } from '@/components/ui/Accordion';
 import { Reveal } from '@/components/ui/Reveal';

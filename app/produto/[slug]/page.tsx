@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { notFound } from 'next/navigation';
 import { getProduct, genderLabel, lineLabel, products } from '@/content/products';
 import { site } from '@/content/site.config';

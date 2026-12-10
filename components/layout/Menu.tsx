@@ -1,12 +1,12 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef } from 'react';
 import { useUI } from '@/lib/ui-store';
 import { lockScroll, unlockScroll } from '@/lib/scroll-lock';
 import { useFocusTrap } from '@/lib/use-focus-trap';
-import { EASE_ARR } from '@/lib/motion';
+import { EASE_ARR } from '@/lib/ease';
 import { site } from '@/content/site.config';
 import { Icon } from '@/components/ui/Icon';
 import { menuNav } from './nav';
